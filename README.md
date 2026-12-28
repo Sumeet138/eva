@@ -1,0 +1,73 @@
+<div align="center">
+
+<img src="Assets/logo.png" width="96" alt="Eva">
+
+# Eva
+
+**Tell your Mac what to do.**
+
+Eva lives in the notch. Ask for something out loud or in writing, and it reads the screen, plans the steps, then clicks and types for you.
+
+[Website](https://eva.sumeetgond.me)
+
+</div>
+
+Eva is in early development, so expect rough edges.
+
+## What it does
+
+- **Say it your way.** Speak or type what you want. There are no commands to learn.
+- **Change your mind midway.** Add a detail or correct Eva while it works.
+- **Risky clicks wait for you.** Before an action such as Send or Delete, Eva stops and asks.
+- **Esc stops everything.** Press it at any moment and Eva lets go.
+- **Light on the screen.** Eva mostly reads the list of controls that macOS Accessibility provides, and takes a still screenshot only when that isn't enough.
+
+## Requirements
+
+- macOS 14 or later on Apple Silicon
+- Swift 6 (Xcode or the Command Line Tools)
+- An Anthropic API key. Eva is built and tested with Claude Haiku 5.5. Other providers are in the code but less tested.
+
+## Build and run
+
+```sh
+git clone https://github.com/Sumeet138/eva.git
+cd eva
+scripts/build-app.sh
+open build/Eva.app
+```
+
+macOS asks for Accessibility, Screen Recording, Microphone and Speech Recognition access. Builds are signed ad hoc by default, so macOS asks again after each rebuild. Set `SIGN_IDENTITY` to your own signing identity to avoid that.
+
+Save your API key and check it:
+
+```sh
+build/Eva.app/Contents/MacOS/eva set-api-key
+build/Eva.app/Contents/MacOS/eva test-api
+```
+
+Run one task from the terminal:
+
+```sh
+build/Eva.app/Contents/MacOS/eva run "Open Calculator and compute 25 times 4"
+```
+
+`eva --help` lists every command.
+
+## Code
+
+| Module | Purpose |
+| --- | --- |
+| `EvaCore` | Settings, memory, traces and shared types |
+| `EvaAccessibility` | Reads and operates the controls on screen |
+| `EvaDesktop` | Mouse, keyboard, screenshots and apps |
+| `EvaProviders` | Connections to AI models |
+| `EvaVoice` | Microphone and speech recognition |
+| `EvaAgent` | Plans, acts, checks and asks |
+| `EvaApp` | The notch, windows, command line and updates |
+
+Eva uses only Apple's frameworks and has no third-party packages. Run the tests with `swift test`.
+
+## Author
+
+Made by [Sumeet Gond](https://sumeetgond.me). Artwork and font credits are in [Assets/CREDITS.md](Assets/CREDITS.md).

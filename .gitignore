@@ -1,0 +1,6 @@
+.build*/
+build/
+eva-dev
+.DS_Store
+*.key
+.env*
