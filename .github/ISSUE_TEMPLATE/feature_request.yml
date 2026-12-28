@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest something Eva should do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Eva do?
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App
+      description: Leave empty if it is not about one app.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "Yes"
+        - "No"
+        - Maybe

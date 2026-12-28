@@ -1,0 +1,64 @@
+name: Bug report
+description: Eva did the wrong thing, or did not work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: For security problems, do not open an issue. See SECURITY.md.
+  - type: textarea
+    id: request
+    attributes:
+      label: What you asked Eva
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App
+      description: Which app was Eva working in?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model
+      placeholder: MacBook Air M2
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: AI provider and model
+      placeholder: Anthropic, Claude Haiku 5.5
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Eva version
+      description: Run build/Eva.app/Contents/MacOS/eva --version
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: Trace
+      description: From ~/Library/Application Support/Eva-Computer/logs/latest-trace.md. Remove anything private first.

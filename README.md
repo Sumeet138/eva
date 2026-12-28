@@ -83,6 +83,8 @@ Eva uses only Apple's frameworks and has no third-party packages. Run the tests 
 
 Issues, ideas and pull requests are welcome. If you hit a bug, open an issue and say what you asked Eva to do, which app it was in and what happened. Starring the repository is the quickest way to support the project.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build and propose changes, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+
 ## Author
 
 Made by [Sumeet Gond](https://sumeetgond.me). Artwork and font credits are in [Assets/CREDITS.md](Assets/CREDITS.md).
