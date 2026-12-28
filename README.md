@@ -20,6 +20,7 @@ Eva is in early development, so expect rough edges.
 
 - **Say it your way.** Speak or type what you want. There are no commands to learn.
 - **Change your mind midway.** Add a detail or correct Eva while it works.
+- **Your apps first.** "Open WhatsApp" opens the app you installed. Say "in the browser" for the website.
 - **Risky clicks wait for you.** Before an action such as Send or Delete, Eva stops and asks.
 - **Esc stops everything.** Press it at any moment and Eva lets go.
 - **Light on the screen.** Eva mostly reads the list of controls that macOS Accessibility provides, and takes a still screenshot only when that isn't enough.
@@ -58,12 +59,13 @@ build/Eva.app/Contents/MacOS/eva run "Open Calculator and compute 25 times 4"
 
 ## Settings being tested
 
-These are off by default. Turn one on in `~/Library/Application Support/Eva-Computer/config.json`, then restart Eva.
+This is off by default. Turn it on in `~/Library/Application Support/Eva-Computer/config.json`, then restart Eva.
 
 | Setting | What it does |
 | --- | --- |
-| `prefer_desktop_apps` | "Open WhatsApp" opens the installed app before the website. Say "in the browser" for the website. `launch_preferences` sets one name to `"app"` or `"web"`. |
-| `takeover_enabled` | Moving the mouse or typing pauses Eva, and two presses of Esc within a second stop the task. Not yet tested against live input. |
+| `takeover_enabled` | Moving the mouse or typing pauses Eva, and two presses of Esc within a second stop the task. |
+
+To keep one name on the website or in the app, add it to `launch_preferences` in the same file, for example `{"whatsapp": "web"}`.
 
 ## Code
 

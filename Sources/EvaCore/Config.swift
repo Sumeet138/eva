@@ -458,8 +458,8 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var networkHealthMonitoring = true
     /// Dynamic Notch presentation style (`compact` animated pill or `detailed` 4-row HUD).
     public var notchMode: NotchMode = .compact
-    /// "Open WhatsApp" opens the installed app when there is one. Off: the website, as before.
-    public var preferDesktopApps = false
+    /// "Open WhatsApp" opens the installed app when there is one. Off: always the website.
+    public var preferDesktopApps = true
     /// The user's mouse and keyboard pause Eva, and Esc stops it on the second press within a second.
     /// Off: one Esc stops Eva and the user's input is not watched, as before.
     public var takeoverEnabled = false
@@ -542,7 +542,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         readinessTtlSecs = try c.decode(.readinessTtlSecs, default: 120)
         networkHealthMonitoring = try c.decode(.networkHealthMonitoring, default: true)
         notchMode = try c.decode(.notchMode, default: .compact)
-        preferDesktopApps = try c.decode(.preferDesktopApps, default: false)
+        preferDesktopApps = try c.decode(.preferDesktopApps, default: true)
         launchPreferences = try c.decode(.launchPreferences, default: [:])
         takeoverEnabled = try c.decode(.takeoverEnabled, default: false)
         hideNotch = try c.decode(.hideNotch, default: false)
