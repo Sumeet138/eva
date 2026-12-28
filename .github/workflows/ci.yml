@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The notch uses macOS 26 APIs, and the runner's default Xcode has an older SDK.
+      - run: sudo xcode-select -s /Applications/Xcode_26.3.app
+      - run: swift build
+      # Tests use fakes for the model, input and audio.
+      - run: swift test
