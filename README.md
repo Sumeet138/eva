@@ -56,6 +56,15 @@ build/Eva.app/Contents/MacOS/eva run "Open Calculator and compute 25 times 4"
 
 `eva --help` lists every command.
 
+## Settings being tested
+
+These are off by default. Turn one on in `~/Library/Application Support/Eva-Computer/config.json`, then restart Eva.
+
+| Setting | What it does |
+| --- | --- |
+| `prefer_desktop_apps` | "Open WhatsApp" opens the installed app before the website. Say "in the browser" for the website. `launch_preferences` sets one name to `"app"` or `"web"`. |
+| `takeover_enabled` | Moving the mouse or typing pauses Eva, and two presses of Esc within a second stop the task. Not yet tested against live input. |
+
 ## Code
 
 | Module | Purpose |
