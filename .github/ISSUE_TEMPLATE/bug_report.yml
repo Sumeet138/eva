@@ -4,24 +4,36 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: For security problems, do not open an issue. See SECURITY.md.
+      value: |
+        Thanks for reporting this. For security problems, do not open an issue. See [SECURITY.md](https://github.com/Sumeet138/eva/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Eva clicked or typed the wrong thing
+        - Eva stopped, froze or did not finish
+        - Eva did not ask before a risky action
+        - Voice or microphone
+        - The notch, windows or settings
+        - Building, installing or permissions
+        - AI provider or API key
+        - Something else
+    validations:
+      required: true
   - type: textarea
     id: request
     attributes:
-      label: What you asked Eva
-    validations:
-      required: true
-  - type: input
-    id: app
-    attributes:
-      label: App
-      description: Which app was Eva working in?
+      label: What you asked Eva, or the steps you took
+      description: Use the exact words if you can.
+      placeholder: Open Calculator and compute 25 times 4
     validations:
       required: true
   - type: textarea
     id: happened
     attributes:
       label: What happened
+      description: Include any error message.
     validations:
       required: true
   - type: textarea
@@ -30,35 +42,54 @@ body:
       label: What you expected
     validations:
       required: true
-  - type: input
-    id: macos
+  - type: dropdown
+    id: frequency
     attributes:
-      label: macOS version
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once
+        - I have not tried again
     validations:
       required: true
   - type: input
-    id: mac
+    id: app
     attributes:
-      label: Mac model
-      placeholder: MacBook Air M2
+      label: App
+      description: Which app was Eva working in? Leave empty if it is not about one app.
+  - type: input
+    id: version
+    attributes:
+      label: Eva version
+      description: Run `build/Eva.app/Contents/MacOS/eva --version`. If you built from source, add the commit from `git rev-parse --short HEAD`.
+      placeholder: 3.0.0, 69c7ce3
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: macOS 26.1, MacBook Air M2
     validations:
       required: true
   - type: input
     id: model
     attributes:
       label: AI provider and model
+      description: Leave empty for a build problem.
       placeholder: Anthropic, Claude Haiku 5.5
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: Eva version
-      description: Run build/Eva.app/Contents/MacOS/eva --version
-    validations:
-      required: true
   - type: textarea
     id: trace
     attributes:
       label: Trace
-      description: From ~/Library/Application Support/Eva-Computer/logs/latest-trace.md. Remove anything private first.
+      description: From `~/Library/Application Support/Eva-Computer/logs/latest-trace.md`. It can contain your request and text from your screen, so remove anything private first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open issues and did not find this one.
+          required: true
+        - label: I removed API keys and private information.
+          required: true
