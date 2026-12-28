@@ -76,10 +76,13 @@ private func runCliTask(_ options: RunOptions, _ config: AppConfig) async throws
     runtime.watcher.setTaskActive(true)
 
     let stop = runtime.stopSequence()
-    let esc = EscMonitor(isRunning: { harness.status().running }, onStop: {
+    let onEscape: @Sendable () -> Void = {
         print("Stopping…")
         stop.perform()
-    })
+    }
+    let tap = config.takeoverEnabled ? startInputTap(config.hotkeys, onStop: onEscape) : nil
+    defer { tap?.stop() }
+    let esc = EscMonitor(takeover: config.takeoverEnabled, isRunning: { harness.status().running }, onStop: onEscape)
     // The first Ctrl-C stops the task and lets go of held keys, the second ends the program.
     let interrupt = onSignal(SIGINT, queue: .global(qos: .userInteractive)) {
         if stop.lastStop != nil { exit(130) }
@@ -102,7 +105,7 @@ private func runCliTask(_ options: RunOptions, _ config: AppConfig) async throws
         === Eva Run ===
         Provider: \(config.provider.displayName) | Model: \(config.model) (\(config.reasoningEffort.label))
         Goal: \(options.goal)
-        Press Esc to stop.
+        Press Esc \(config.takeoverEnabled ? "twice " : "")to stop.
 
         """)
 

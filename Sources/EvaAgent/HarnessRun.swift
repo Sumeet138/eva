@@ -220,6 +220,24 @@ final class HarnessRun {
 
     func releaseInputs() { executor.input.raw.releaseAll() }
 
+    /// Waits while the user has the mouse and keyboard, with Eva's keys and buttons let go.
+    /// Afterwards the screen is read again and the model is told, since the user may have changed it.
+    /// Returns false when Eva never lost control.
+    @discardableResult
+    func yieldToUser(_ step: Int) async -> Bool {
+        guard !InputOwnership.shared.mayPost().allowed else { return false }
+        let start = ContinuousClock.now
+        releaseInputs()
+        harness.setStatusText("You're in control · \(cfg.hotkeys.toggleNotch) hands back")
+        while !isStopped, !InputOwnership.shared.mayPost().allowed { await pause(50) }
+        let ms = elapsedMs(since: start)
+        log(step, .statusUpdate, "User took control", "Eva sent no input for \(ms) ms.", ms: ms)
+        isScreenStale = true
+        recoveryNote = "The user took control of the mouse and keyboard for \(ms) ms and may have changed the screen. "
+            + "Inspect the current UI before acting, and do not repeat what is already done."
+        return true
+    }
+
     /// Ends `job` after Stop. A blocking desktop call may still be on its thread, so it gets a moment to see Stop as well.
     func halt<T>(_ job: Job<T>) async {
         job.cancel()
@@ -506,6 +524,8 @@ final class HarnessRun {
         stepsTaken += 1
         var turn = Turn(step: offset + stepsTaken, isContinuous: isContinuous, plannedFor: input)
         if isStopped { return finishCancelled(turn) }
+        // Nothing is planned on a screen the user is still changing.
+        if await yieldToUser(turn.step), isStopped { return finishCancelled(turn) }
 
         precompactInBackground()
         rollOver(turn)

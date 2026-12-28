@@ -284,6 +284,8 @@ extension HarnessRun {
         }
         if isStopped { return .end }
         if planned.tool == "done" { return await finishBatch(planned, turn) }
+        // The rest of the plan was made for a screen the user has since had their hands on.
+        if await yieldToUser(turn.step) { return isStopped ? .end : .plan }
 
         guard let bound = bind(planned, index, batch) else {
             reports.append("No unique enabled button for \(planned.args["one_of"]?.stringValue ?? ""). Inspect the current UI.")
@@ -326,6 +328,19 @@ extension HarnessRun {
                 action, planned, isLast: index + 1 == batch.count, batch, observeAfter: observeAfter, turn, &reports)
         case .failure(let error):
             let message = errorText(error)
+            if message.containsText(userTookControlMessage) {
+                // Not a mistake of the model's: wait for the user, then plan again from a fresh look.
+                status.update { $0.actionFlash = nil }
+                log(turn.step, .statusUpdate, "Paused \(planned.tool)", message)
+                reports.append("- \(planned.tool) was interrupted: \(message)")
+                if await !yieldToUser(turn.step) {
+                    // The pointer has already come to rest.
+                    isScreenStale = true
+                    recoveryNote = "The user moved the pointer while '\(planned.tool)' ran, so it may not have finished. "
+                        + "Inspect the current UI before acting."
+                }
+                return isStopped ? .end : .plan
+            }
             // "stale_target" says that the controls are not what the model saw, and other failures often mean it.
             isScreenStale = true
             escalation.recordStuck(cfg.stuckEscalationModel)

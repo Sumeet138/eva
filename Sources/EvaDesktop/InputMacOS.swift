@@ -18,6 +18,7 @@ private func pause(_ ms: UInt64) {
 /// Events posted without access vanish silently, so refuse up front.
 private func requireAccess() throws {
     if !AX.trusted() { throw EvaError(AX.accessHelp) }
+    try requireControl()
 }
 
 /// Physical pointer position on the desktop.
@@ -39,6 +40,7 @@ private func post(_ event: CGEvent?, _ flags: CGEventFlags) throws {
     guard let event else { throw EvaError("macOS could not create an input event") }
     // Keep built-in flags such as the function flag on arrow keys.
     event.flags = event.flags.union(flags)
+    event.setIntegerValueField(.eventSourceUserData, value: evaEventStamp)
     event.post(tap: .cghidEventTap)
 }
 
@@ -153,6 +155,7 @@ private struct Watch {
 
     func check(_ action: String) throws {
         if cancelled() { throw EvaError("\(action) cancelled by user") }
+        try requireControl()
         if let app, let front = AX.focusedAppPid(), front != app {
             throw EvaError("Target app lost focus during \(action); released held inputs")
         }
@@ -332,6 +335,7 @@ public func mouseDragDropTracked(
 
     func glide(_ a: PixelPoint, _ b: PixelPoint, _ steps: Int, _ ms: UInt64) throws {
         for i in 1...steps {
+            try requireControl()
             let x = a.x + (b.x - a.x) * i / steps
             let y = a.y + (b.y - a.y) * i / steps
             try held.drag(x, y)
@@ -384,6 +388,7 @@ public func drawPaced(
         pause(8)
         for point in dense.dropFirst() {
             if cancelled() { throw EvaError("Drawing cancelled") }
+            try requireControl()
             try held.drag(point.x, point.y)
             cursor?.follow(point.x, point.y)
             pause(stepMs)
@@ -428,6 +433,8 @@ private func keyEvent(_ key: UInt16, _ down: Bool, _ flags: CGEventFlags) throws
 public func typeUnicodeText(_ text: String) throws {
     try requireAccess()
     for scalar in text.unicodeScalars {
+        // Between characters, never inside one: a key that went down always comes up.
+        try requireControl()
         let key: UInt16
         switch scalar {
         case "\r": continue
@@ -468,6 +475,7 @@ private func pressMediaKey(_ key: Int) throws {
             modifierFlags: NSEvent.ModifierFlags(rawValue: UInt(state << 8)), timestamp: 0, windowNumber: 0,
             context: nil, subtype: auxControlButtons, data1: key << 16 | (state << 8), data2: -1)
         guard let cg = event?.cgEvent else { throw EvaError("macOS could not create a media key event") }
+        cg.setIntegerValueField(.eventSourceUserData, value: evaEventStamp)
         cg.post(tap: .cghidEventTap)
     }
 }

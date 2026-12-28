@@ -23,6 +23,8 @@ import EvaVoice
     private let instance: Instance
     private let background: Bool
     private let settings: Settings
+    /// Watches the user's keyboard and mouse when takeover is on.
+    private var inputTap: InputTap?
     private let hub: SteeringHub
     private let voice: VoiceEngine
     private let runtime: EvaRuntime
@@ -212,14 +214,18 @@ import EvaVoice
         })
 
         let stopper = stopper
-        let esc = EscMonitor(isRunning: { harness.status().running }, onStop: { [weak self] in
+        let onEscape: @Sendable () -> Void = { [weak self] in
             // Stops from here: the main thread may be busy.
             stopper.perform()
             onMain {
                 self?.model.showStopFeedback()
                 self?.feed.wake()
             }
-        })
+        }
+        // Read once: changing the setting takes effect the next time Eva starts.
+        let takeover = settings.current.takeoverEnabled
+        if takeover { inputTap = startInputTap(settings.current.hotkeys, onStop: onEscape) }
+        let esc = EscMonitor(takeover: takeover, isRunning: { harness.status().running }, onStop: onEscape)
         let loop = SteeringLoop<AgentRunOutcome>(
             isRunning: { harness.status().running },
             prepare: {
