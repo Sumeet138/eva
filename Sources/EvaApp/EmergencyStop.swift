@@ -60,22 +60,32 @@ final class EscMonitor: @unchecked Sendable {
     private let queue = DispatchQueue(label: "eva-esc-stop", qos: .userInteractive)
     private let isRunning: @Sendable () -> Bool
     private let onStop: @Sendable () -> Void
+    /// Two presses stop, and the user's input pauses Eva. Off: one press stops.
+    private let takeover: Bool
     /// Used on `queue` only.
     private var timer: DispatchSourceTimer?
 
-    init(isRunning: @escaping @Sendable () -> Bool, onStop: @escaping @Sendable () -> Void) {
+    init(takeover: Bool = false, isRunning: @escaping @Sendable () -> Bool, onStop: @escaping @Sendable () -> Void) {
+        self.takeover = takeover
         self.isRunning = isRunning
         self.onStop = onStop
     }
 
     func begin() {
+        // Before the task's first input, so it starts with Eva in control.
+        if takeover { InputOwnership.shared.beginRun() }
         queue.async { [self] in
             guard timer == nil else { return }
             var esc = EscStop()
             let timer = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
             timer.schedule(deadline: .now(), repeating: Self.interval, leeway: .milliseconds(2))
-            timer.setEventHandler { [isRunning, onStop] in
-                if esc.poll(running: isRunning(), escDown: escapeDown(), synthetic: isSyntheticEscapeActive()) {
+            timer.setEventHandler { [isRunning, onStop, takeover] in
+                let (down, synthetic) = (escapeDown(), isSyntheticEscapeActive())
+                if takeover {
+                    // The event tap reports the same presses. This look still works in a password
+                    // field, where the tap sees no keys.
+                    if InputOwnership.shared.escapePolled(down: down, synthetic: synthetic) == .stop { onStop() }
+                } else if esc.poll(running: isRunning(), escDown: down, synthetic: synthetic) {
                     onStop()
                 }
             }
@@ -85,6 +95,7 @@ final class EscMonitor: @unchecked Sendable {
     }
 
     func end() {
+        if takeover { InputOwnership.shared.endRun() }
         queue.async { [self] in
             timer?.cancel()
             timer = nil

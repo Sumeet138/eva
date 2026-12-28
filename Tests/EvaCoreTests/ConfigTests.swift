@@ -139,7 +139,7 @@ import Testing
         #expect(json["voice"]?["speaker_threshold"]?.jsonString == "0.72")
         let id = try #require(json["accounts"]?[0]?["id"]?.stringValue)
         #expect(id == id.lowercased())
-        #expect(json.objectValue?.count == 29)
+        #expect(json.objectValue?.count == 30)
         #expect(json["voice"]?.objectValue?.count == 15)
     }
 

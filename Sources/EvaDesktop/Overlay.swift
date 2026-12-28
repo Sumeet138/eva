@@ -194,7 +194,7 @@ private final class CursorPresenter {
     }
 
     private func tick() {
-        if panel?.isVisible == true && !isSyntheticEscapeActive() && escapeDown() { hub.requestCancel() }
+        if panel?.isVisible == true && escapeRequestsStop() { hub.requestCancel() }
         if hub.isCancelled { return stop() }
         guard let frame = timeline.tick(ContinuousClock().now) else { return stop() }
         if panel == nil { (panel, view) = newOverlayPanel("Eva Cursor") }
@@ -237,7 +237,7 @@ public final class CursorAnimator: @unchecked Sendable {
 
     @discardableResult
     public func glideTo(_ x: Int, _ y: Int, _ durationMs: UInt64, _ label: String, _ ripple: Bool) -> Bool {
-        if hub.isCancelled || (!isSyntheticEscapeActive() && escapeDown()) {
+        if hub.isCancelled || escapeRequestsStop() {
             hub.requestCancel()
             return false
         }

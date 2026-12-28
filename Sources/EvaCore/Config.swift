@@ -460,6 +460,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var notchMode: NotchMode = .compact
     /// "Open WhatsApp" opens the installed app when there is one. Off: the website, as before.
     public var preferDesktopApps = false
+    /// The user's mouse and keyboard pause Eva, and Esc stops it on the second press within a second.
+    /// Off: one Esc stops Eva and the user's input is not watched, as before.
+    public var takeoverEnabled = false
     /// Per name, "app" or "web". It overrides `preferDesktopApps` for that name.
     public var launchPreferences: [String: String] = [:]
     /// Keep the notch off screen. Shortcuts, the menu bar icon and Esc keep working.
@@ -502,6 +505,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         case notchMode = "notch_mode"
         case preferDesktopApps = "prefer_desktop_apps"
         case launchPreferences = "launch_preferences"
+        case takeoverEnabled = "takeover_enabled"
         case hideNotch = "hide_notch"
         case closeToTray = "close_to_tray"
         case launchAtStartup = "launch_at_startup"
@@ -540,6 +544,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         notchMode = try c.decode(.notchMode, default: .compact)
         preferDesktopApps = try c.decode(.preferDesktopApps, default: false)
         launchPreferences = try c.decode(.launchPreferences, default: [:])
+        takeoverEnabled = try c.decode(.takeoverEnabled, default: false)
         hideNotch = try c.decode(.hideNotch, default: false)
         closeToTray = try c.decode(.closeToTray, default: true)
         launchAtStartup = try c.decode(.launchAtStartup, default: false)
@@ -574,6 +579,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         try c.encode(notchMode, forKey: .notchMode)
         try c.encode(preferDesktopApps, forKey: .preferDesktopApps)
         try c.encode(launchPreferences, forKey: .launchPreferences)
+        try c.encode(takeoverEnabled, forKey: .takeoverEnabled)
         try c.encode(hideNotch, forKey: .hideNotch)
         try c.encode(closeToTray, forKey: .closeToTray)
         try c.encode(launchAtStartup, forKey: .launchAtStartup)
