@@ -56,6 +56,21 @@ build/Eva.app/Contents/MacOS/eva run "Open Calculator and compute 25 times 4"
 
 `eva --help` lists every command.
 
+## Settings being tested
+
+These are off by default. Turn one on in `~/Library/Application Support/Eva-Computer/config.json`, then restart Eva.
+
+| Setting | What it does |
+| --- | --- |
+| `prefer_desktop_apps` | "Open WhatsApp" opens the installed app before the website. Say "in the browser" for the website. `launch_preferences` sets one name to `"app"` or `"web"`. |
+| `takeover_enabled` | Moving the mouse or typing pauses Eva, and two presses of Esc within a second stop the task. Not yet tested against live input. |
+
+## Benchmarks
+
+`scripts/bench.py` measures Eva from outside. `power` samples battery use. `task` opens a test window (`EvaFixture`), runs a request against it and reads the window's own record to decide whether it worked and how long it took. Results are appended to `bench/scorecard.jsonl`.
+
+First results, with Claude Haiku 5.5 on an Apple Silicon MacBook in December 2026: about 2 seconds from a request to the first click, about 3 seconds for a simple task, and about 0.5% of one processor core while idle.
+
 ## Code
 
 | Module | Purpose |
