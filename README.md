@@ -14,6 +14,8 @@ Eva lives in the notch. Ask for something out loud or in writing, and it reads t
 
 Eva is in early development, so expect rough edges.
 
+**If Eva is useful to you, please star the repository.** A star helps other people find it and tells me the work is worth continuing.
+
 ## What it does
 
 - **Say it your way.** Speak or type what you want. There are no commands to learn.
@@ -67,6 +69,10 @@ build/Eva.app/Contents/MacOS/eva run "Open Calculator and compute 25 times 4"
 | `EvaApp` | The notch, windows, command line and updates |
 
 Eva uses only Apple's frameworks and has no third-party packages. Run the tests with `swift test`.
+
+## Contributing
+
+Issues, ideas and pull requests are welcome. If you hit a bug, open an issue and say what you asked Eva to do, which app it was in and what happened. Starring the repository is the quickest way to support the project.
 
 ## Author
 
