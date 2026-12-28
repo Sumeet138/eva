@@ -1,0 +1,1 @@
+{"at": "2026-12-28T21:53:27", "bench": "power", "commit": "63cdce4", "cpu_percent_max": 2.5, "cpu_percent_mean": 0.55, "energy_impact_max": 5.2, "energy_impact_mean": 1.12, "idle_wakeups_per_second": 11.5, "label": "idle", "seconds": 30, "system_watts": 2.56}

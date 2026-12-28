@@ -47,9 +47,19 @@ for module in graph where included.contains(module.name) {
     }
 }
 
+// Benchmark tools: a window the benchmarks can check, and a stand-in for a person's input.
+// Neither is part of the app.
+var products: [Product] = included.contains("EvaApp") ? [.executable(name: "eva", targets: ["EvaApp"])] : []
+if only == nil {
+    for tool in ["EvaFixture", "EvaFakeUser"] {
+        targets.append(.executableTarget(name: tool, swiftSettings: v5))
+        products.append(.executable(name: tool, targets: [tool]))
+    }
+}
+
 let package = Package(
     name: "Eva",
     platforms: [.macOS(.v14)],
-    products: included.contains("EvaApp") ? [.executable(name: "eva", targets: ["EvaApp"])] : [],
+    products: products,
     targets: targets
 )
