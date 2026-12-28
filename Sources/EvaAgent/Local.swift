@@ -162,6 +162,16 @@ enum Local {
         return rest.isEmpty || rest.startsWith(" ") || rest.startsWith("-") ? best : nil
     }
 
+    /// The installed app to open in place of the site `name`, when the user prefers the app.
+    /// Every spoken form of the site counts: "whats app" finds WhatsApp.
+    private static func desktopApp(forSite name: String, _ apps: AppCatalog?) -> String? {
+        guard let apps, let url = sites[name] else { return nil }
+        let forms = sites.filter { $0.value == url }.keys.sorted()
+        guard forms.contains(where: apps.launchPreference.wantsApp) else { return nil }
+        // "x" and "yt" are too short to be an app's name.
+        return forms.lazy.filter { $0.utf8.count >= 4 }.compactMap { apps.exact($0)?.name }.first
+    }
+
     // MARK: Launching
 
     static func launch(_ goal: String) -> Action? { launch(goal, isFinal: true, nil) }
@@ -234,6 +244,7 @@ enum Local {
         // as a quick follow-up correction): execute locally in <50ms instead of a 10s LLM turn!
         if isFinal && cmd.splitWhitespace().count <= 2 {
             if cmd != "x" && cmd != "google", let url = sites[cmd] {
+                if let app = desktopApp(forSite: cmd, apps) { return openApp(app) }
                 return ("switch_tab", ["target": .string(cmd), "fallback_url": .string(url)])
             }
             if let app = desktopApps[cmd] { return openApp(app) }
@@ -256,7 +267,10 @@ enum Local {
         if let action = launches[name] { return action }
         // Single-letter "x" on partial speech is frequently the prefix of "xcalidraw" (Excalidraw):
         // only fast-launch x.com on finalized speech (or explicit "twitter")!
-        if name != "yt" && name != "git hub" && (name != "x" || isFinal), let url = sites[name] { return openUrl(url) }
+        if name != "yt" && name != "git hub" && (name != "x" || isFinal), let url = sites[name] {
+            if !explicitBrowser, let app = desktopApp(forSite: name, apps) { return openApp(app) }
+            return openUrl(url)
+        }
         if let app = desktopApps[name] { return openApp(app) }
 
         // Direct bare domain like "excalidraw.com", "krea.ai", "rust-lang.org"

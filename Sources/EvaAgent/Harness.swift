@@ -232,6 +232,8 @@ public struct AgentHarness: Sendable {
     /// readiness on mic activation or filler speech ("Uh, can you...") with zero planning turns.
     public func prepareForActivation(_ cfg: AppConfig) async {
         executor.uia.setExcludedApps(cfg.excludedApps)
+        executor.apps.launchPreference = LaunchPreference(
+            desktopFirst: cfg.preferDesktopApps, byName: cfg.launchPreferences)
         let ctx = await preparer.prepareConcurrent(
             uia: executor.uia, providers: providers.forAccount(cfg.accountId(cfg.provider)), cfg: cfg, hub: hub,
             skipSnapshot: false, validateReply: isReadyReply)
@@ -301,6 +303,8 @@ public struct AgentHarness: Sendable {
             domWatchFlag?.store(false)
         }
         executor.uia.setExcludedApps(cfg.excludedApps)
+        executor.apps.launchPreference = LaunchPreference(
+            desktopFirst: cfg.preferDesktopApps, byName: cfg.launchPreferences)
         let run = HarnessRun(self, input, cfg, pinnedHwnd, resume, events, started)
         return await run.run()
     }
