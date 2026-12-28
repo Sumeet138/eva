@@ -6,14 +6,21 @@ body:
     id: problem
     attributes:
       label: What are you trying to do?
+      description: Describe the task or problem, not only the solution.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: What should Eva do?
+      description: If you can, give an example of what you would say to Eva and what it should do.
     validations:
       required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today?
+      description: Any workaround, or another app that does this well.
   - type: input
     id: app
     attributes:
@@ -25,5 +32,14 @@ body:
       label: Would you like to work on it?
       options:
         - "Yes"
+        - "Yes, with some guidance"
         - "No"
-        - Maybe
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open issues and did not find this one.
+          required: true

@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Security problem
+    url: https://github.com/Sumeet138/eva/security/policy
+    about: Please report it privately, not in a public issue
   - name: Website
     url: https://eva.sumeetgond.me
     about: What Eva is and what it does
