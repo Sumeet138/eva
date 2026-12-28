@@ -30,8 +30,11 @@ func paintPaletteHint(_ snap: UiSnapshot) -> String? {
     let y2 = edit.center.y
     let y1 = y2 - Int((Double(max(c2.center.y - c1.center.y, 20)) * 0.56).rounded())
     func row(_ names: [String], _ y: Int) -> String {
-        names.enumerated().map { i, name in
-            "\(name)(\(Int((c1x + span * (0.116 + 0.748 * (Double(i) / 9))).rounded())),\(y))"
+        // Worked out in steps: one long expression takes some compilers too long to check.
+        names.enumerated().map { i, name -> String in
+            let share: Double = 0.116 + 0.748 * (Double(i) / 9)
+            let x: Int = Int((c1x + span * share).rounded())
+            return "\(name)(\(x),\(y))"
         }.joined(separator: " ")
     }
     return "EXACT MS PAINT COLOR SWATCH COORDS (click Fill first, then click swatch coord, then click interior of closed region):\n- Row1: \(row(paletteRow1, y1))\n- Row2: \(row(paletteRow2, y2))\n"
@@ -128,8 +131,10 @@ func chessLiveGameState(_ snap: UiSnapshot) -> String {
 func chessBoardHint(_ snap: UiSnapshot) -> String? {
     guard let board = chessBoardRect(snap) else { return nil }
     func centers(_ start: Int, _ size: Int, _ name: (Int) -> String) -> String {
-        (0..<8).map { i in
-            "\(name(i))=\(Int((Double(start) + (Double(i) + 0.5) * Double(size) / 8).rounded()))"
+        (0..<8).map { i -> String in
+            let offset: Double = (Double(i) + 0.5) * Double(size) / 8
+            let centre: Int = Int((Double(start) + offset).rounded())
+            return "\(name(i))=\(centre)"
         }.joined(separator: " ")
     }
     let files = centers(board.left, board.width) { ["a", "b", "c", "d", "e", "f", "g", "h"][$0] }
