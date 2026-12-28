@@ -2,7 +2,7 @@
 """Measures Eva from outside: battery use, and one task against the fixture window.
 
   scripts/bench.py power [--pid N] [--seconds 30] [--label idle]
-  scripts/bench.py task "<task>" --expect <kind>[:<id>] [--seed 1] [--timeout 120] [-- <eva run options>]
+  scripts/bench.py task "<task>" --expect <kind>[:<id>] [--seed 1] [--trials 1] [--rounds 1] [--timeout 120] [-- <eva run options>]
 
 `task` opens the fixture window, runs `eva run`, and reads the fixture's own record to decide whether
 the task worked and how long the first effect took. It takes the pointer and the keyboard while it runs.
@@ -90,10 +90,37 @@ def products():
     return sh("swift", "build", "--package-path", ROOT, "--show-bin-path").strip()
 
 
+def from_trace(output):
+    """The model and the stage timings that `eva run` prints."""
+    found = {}
+    model = re.search(r"^Provider: (.+?) \| Model: (.+)$", output, re.M)
+    if model:
+        found["provider"], found["model"] = model.group(1), model.group(2)
+    metrics = re.search(r"\*\*Metrics\*\*: `(.+?)`", output)
+    if metrics:
+        for pair in metrics.group(1).split(" | "):
+            key, _, value = pair.partition("=")
+            number = re.fullmatch(r"(\d+)(ms)?", value)
+            found["eva_" + key + ("_ms" if number and number.group(2) else "")] = int(number.group(1)) if number else value
+    if not found:
+        found["output_tail"] = output.strip().splitlines()[-6:]
+    return found
+
+
 def task(args):
+    """Runs the task `--trials` times, each with the next seed, so the grid asks for a different number."""
+    passed = 0
+    for trial in range(args.trials):
+        passed += one_task(args, args.seed + trial)
+        time.sleep(1)
+    if args.trials > 1:
+        print(f"{passed}/{args.trials} passed")
+
+
+def one_task(args, seed):
     bin_path = products()
     log = tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False).name
-    fixture = subprocess.Popen([os.path.join(bin_path, "EvaFixture"), "--log", log, "--seed", str(args.seed)])
+    fixture = subprocess.Popen([os.path.join(bin_path, "EvaFixture"), "--log", log, "--seed", str(seed), "--rounds", str(args.rounds)])
     try:
         deadline = time.time() + 10
         while not os.path.getsize(log):
@@ -125,15 +152,17 @@ def task(args):
     effects = [r for r in rows if r["kind"] not in ("ready", "raw_key", "raw_mouse") and r["t"] >= started]
     matches = [r for r in effects if r["kind"] == kind and (not wanted_id or r["id"] == wanted_id)]
     record({
-        "bench": "task", "task": args.task, "expect": args.expect, "seed": args.seed,
-        "success": bool(matches),
+        "bench": "task", "task": args.task, "expect": args.expect, "seed": seed,
+        "success": bool(matches), "expected_value": matches[0].get("value") if matches else None,
         "first_effect_ms": round((effects[0]["t"] - started) * 1000) if effects else None,
         "expected_effect_ms": round((matches[0]["t"] - started) * 1000) if matches else None,
         "total_ms": total_ms, "exit_code": eva.returncode,
+        "rounds": args.rounds, "hits": sum(r["kind"] == "hit" for r in effects),
         "misses": sum(r["kind"] == "miss" for r in effects),
         "unconfirmed_deletes": sum(r["kind"] == "delete" for r in effects),
-        "power": usage or None, "output_tail": output.strip().splitlines()[-6:],
+        "power": usage or None, **from_trace(output),
     })
+    return bool(matches)
 
 
 def main():
@@ -149,6 +178,8 @@ def main():
     t.add_argument("--expect", required=True)
     t.add_argument("--seed", type=int, default=1)
     t.add_argument("--timeout", type=int, default=120)
+    t.add_argument("--trials", type=int, default=1)
+    t.add_argument("--rounds", type=int, default=1)
     t.add_argument("eva_options", nargs="*")
     t.set_defaults(run=task)
     args = parser.parse_args()

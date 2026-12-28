@@ -1,7 +1,8 @@
 // A window with known controls that records everything it receives, one JSON object per line.
 // The benchmarks read that record, so success and timing are measured from outside Eva.
 //
-// Usage: EvaFixture [--log <file>] [--seed <n>]
+// Usage: EvaFixture [--log <file>] [--seed <n>] [--rounds <n>]
+// After `--rounds` correct clicks (1 unless given) the grid asks for nothing more.
 import AppKit
 
 private func option(_ name: String) -> String? {
@@ -55,14 +56,17 @@ final class Fixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate, NSWin
     private let recorder: Recorder
     private var sequence: Sequence
     private var target = 1
+    private let rounds: Int
+    private var hits = 0
     private var window: NSWindow?
     private let targetLabel = NSTextField(labelWithString: "")
     private let statusLabel = NSTextField(labelWithString: "Ready")
     private let nameField = NSTextField()
     private let subscribe = NSButton(checkboxWithTitle: "Subscribe", target: nil, action: nil)
 
-    init(recorder: Recorder, seed: UInt64) {
+    init(recorder: Recorder, seed: UInt64, rounds: Int) {
         self.recorder = recorder
+        self.rounds = rounds
         sequence = Sequence(seed: seed)
     }
 
@@ -133,6 +137,11 @@ final class Fixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate, NSWin
     }
 
     private func nextTarget() {
+        guard hits < rounds else {
+            target = 0
+            targetLabel.stringValue = "Done"
+            return
+        }
         target = sequence.next(upTo: Self.cells)
         targetLabel.stringValue = "Click \(target)"
     }
@@ -141,7 +150,10 @@ final class Fixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate, NSWin
         let hit = sender.tag == target
         recorder.add(hit ? "hit" : "miss", "cell-\(sender.tag)", value: "target=\(target)")
         statusLabel.stringValue = hit ? "Correct: \(sender.tag)" : "Wrong: \(sender.tag), wanted \(target)"
-        if hit { nextTarget() }
+        if hit {
+            hits += 1
+            nextTarget()
+        }
     }
 
     @objc private func subscribeChanged(_ sender: NSButton) {
@@ -165,7 +177,8 @@ final class Fixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate, NSWin
 }
 
 let app = NSApplication.shared
-let fixture = Fixture(recorder: Recorder(path: option("--log")), seed: UInt64(option("--seed") ?? "") ?? 1)
+let fixture = Fixture(recorder: Recorder(path: option("--log")), seed: UInt64(option("--seed") ?? "") ?? 1,
+    rounds: Int(option("--rounds") ?? "") ?? 1)
 app.delegate = fixture
 app.setActivationPolicy(.regular)
 app.run()
