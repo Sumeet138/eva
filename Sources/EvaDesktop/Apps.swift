@@ -46,14 +46,45 @@ public struct FileEntry: Codable, Equatable, Sendable {
 
 private func bytesBefore(_ a: String, _ b: String) -> Bool { a.utf8.lexicographicallyPrecedes(b.utf8) }
 
+/// Where a name that is both a website and an installed app opens.
+public struct LaunchPreference: Equatable, Sendable {
+    /// The installed app wins unless `byName` says "web".
+    public var desktopFirst: Bool
+    /// Lowercase name without spaces -> "app" or "web".
+    public var byName: [String: String]
+
+    public init(desktopFirst: Bool = false, byName: [String: String] = [:]) {
+        self.desktopFirst = desktopFirst
+        self.byName = Dictionary(byName.map { (compactName($0.key), $0.value.asciiLowercased()) }) { first, _ in first }
+    }
+
+    /// True when `name` should open as an installed app, if there is one.
+    public func wantsApp(_ name: String) -> Bool {
+        switch byName[compactName(name)] {
+        case "app": return true
+        case "web": return false
+        default: return desktopFirst
+        }
+    }
+}
+
+/// "Whats App" and "whatsapp" are the same name.
+public func compactName(_ name: String) -> String {
+    String(name.asciiLowercased().unicodeScalars.filter { !$0.properties.isWhitespace })
+}
+
 /// Fast in-memory catalog of installed apps.
 public final class AppCatalog: @unchecked Sendable {
     private let lock = NSLock()
     private var apps: [InstalledApp] = []
+    private var preference = LaunchPreference()
     /// Runs `/usr/bin/open`. Tests replace it.
     var launcher: (String, String?) throws -> Void = shellExecute
 
     public init() {}
+
+    /// A catalog of exactly these apps, for tests.
+    public init(apps: [InstalledApp]) { self.apps = apps }
 
     public static func newIndexed() -> AppCatalog {
         let catalog = AppCatalog()
@@ -69,6 +100,17 @@ public final class AppCatalog: @unchecked Sendable {
         scanInstalled(&map)
         let list = map.values.sorted { bytesBefore($0.name.asciiLowercased(), $1.name.asciiLowercased()) }
         lock.withLock { apps = list }
+    }
+
+    public var launchPreference: LaunchPreference {
+        get { lock.withLock { preference } }
+        set { lock.withLock { preference = newValue } }
+    }
+
+    /// The installed app whose whole name is `name`, ignoring case and spaces. "YouTube Music" is not "youtube".
+    public func exact(_ name: String) -> InstalledApp? {
+        let wanted = compactName(name)
+        return lock.withLock { apps }.first { compactName($0.name) == wanted }
     }
 
     public func search(_ query: String?, _ limit: Int) -> [InstalledApp] {
